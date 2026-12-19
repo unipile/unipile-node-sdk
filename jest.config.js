@@ -4,12 +4,10 @@
  */
 
 const config = {
-  //   preset: 'ts-jest',
   testEnvironment: 'node',
   verbose: true,
   transform: {
     '^.+\\.[tj]sx?$': 'babel-jest',
-    // '^.+\\.tsx?$': 'ts-jest',
     // '^.+\\.js$': 'babel-jest',
   },
   transformIgnorePatterns: ['/node_modules/(?!(node-fetch|data-uri-to-buffer|fetch-blob|formdata-polyfill)/)'],
@@ -20,6 +18,7 @@ const config = {
   collectCoverage: false,
   //   coverageDirectory: 'coverage',
   //   coverageReporters: ['html'],
+  modulePathIgnorePatterns: ['<rootDir>/dist/'],
   moduleNameMapper: {
     '^(.+)\\.js$': '$1',
   },

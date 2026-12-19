@@ -2,17 +2,54 @@ name: Publish package to NPM
 on:
   release:
     types: [published]
+  # Publish a previously released version after repairing the publishing pipeline.
+  push:
+    tags: ['npm-v*']
+
+permissions:
+  contents: read
+
+concurrency: npm-publish
+
 jobs:
   build:
+    if: github.event_name == 'push' || !github.event.release.prerelease
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      # Setup .npmrc file to publish to npm
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 20
-          registry-url: 'https://registry.npmjs.org'
-      - run: npm ci
-      - run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check release tag
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "$GITHUB_REF_TYPE" = tag
+          test "${GITHUB_REF_NAME#npm-}" = "v$version"
+      - run: npm ci --ignore-scripts
+      - run: npm run test:unit
+      - run: npm run build
+      - run: npm run test:types
+      - run: npm pack --ignore-scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdk
+          path: unipile-node-sdk-*.tgz
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sdk
+      - run: npm publish ./unipile-node-sdk-*.tgz --ignore-scripts --access public --provenance
