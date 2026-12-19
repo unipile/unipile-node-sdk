@@ -31,7 +31,10 @@ export const MailSentApiResponseSchema = Type.Object(
 /**
  *
  */
-export type MailSentApiResponse = Static<typeof MailSentApiResponseSchema>;
+export type MailSentApiResponse = Static<typeof MailSentApiResponseSchema> & {
+  provider_id?: string | null;
+  provider_immutable_id?: string | null;
+};
 
 export const AttachmentPostQuerySchema = Type.Object({
   fieldname: Type.String(),

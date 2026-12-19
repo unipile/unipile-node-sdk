@@ -1,6 +1,6 @@
 import { Static, Type } from '@sinclair/typebox';
 import { TypeCompiler } from '@sinclair/typebox/compiler';
-import { MailFullApiResponse, MailMetaApiResponse, MailRefApiResponse } from './mails-list.types.js';
+import { type WithOutlookFields, MailFullApiResponse, MailMetaApiResponse, MailRefApiResponse } from './mails-list.types.js';
 
 // --------------------------------------------------------------------------
 // RESPONSE
@@ -16,7 +16,7 @@ export const MailApiResponseSchema = Type.Union(
     }
 );
 
-export type MailApiResponse = Static<typeof MailApiResponseSchema>;
+export type MailApiResponse = WithOutlookFields<Static<typeof MailApiResponseSchema>>;
 
 // export const getMailResponseOpenApiSchema = makeOpenApiSchemaGetter(
 //   MailApiResponseSchema

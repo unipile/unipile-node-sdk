@@ -144,7 +144,17 @@ export const MailListApiResponseSchema = Type.Object(
 /**
  *
  */
-export type MailListApiResponse = Static<typeof MailListApiResponseSchema>;
+// Keep extra Outlook fields specific to the response variants that can carry them.
+export type WithOutlookFields<T> = T extends { kind: '2_full' }
+  ? T & { provider_immutable_id?: string; categories?: string[] }
+  : T extends { kind: '1_meta' }
+    ? T & { provider_immutable_id?: string; parent_mail?: { provider_immutable_id?: string } }
+    : T;
+
+type MailList = Static<typeof MailListApiResponseSchema>;
+export type MailListApiResponse = Omit<MailList, 'items'> & {
+  items: WithOutlookFields<MailList['items'][number]>[];
+};
 
 /**  */
 export const MailListApiResponseValidator = TypeCompiler.Compile(MailListApiResponseSchema);

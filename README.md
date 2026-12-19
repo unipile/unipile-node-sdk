@@ -612,3 +612,14 @@ await client.email.send({
   reply_to: 'some email provider id',
 });
 ```
+
+### V1 response types
+
+- `client.email.send()` may return `provider_id` and `provider_immutable_id`. Each can be null or absent.
+- Outlook metadata and full messages can include `provider_immutable_id`. Full messages can also include `categories`.
+- OTP checkpoints can report `source`, `can_approve_from_another_device` and `resend_available_in_seconds`.
+- Use `client.account.solveCodeCheckpoint({ provider, account_id, code: 'TRY_ANOTHER_WAY' })` when the provider offers another method. An OTP checkpoint can include `can_try_another_way` and `available_sources`. If offered, send `SELECT_SOURCE:<index>` using the returned index.
+- During an active UniLogin checkpoint, poll `client.account.getOne(account_id)` for that same account. If the error is an `UnsuccessfulRequestError` and `isAccountConnectionPendingBody(error.body)` is true, wait two seconds before retrying. Stop on success, cancellation, expiry or any other error. The SDK never retries automatically.
+- Use `AccountStatusWebhook` for the default [account status webhook](https://developer.unipile.com/docs/account-lifecycle) and `HostedAuthNotification` for the separate [Hosted Auth callback](https://developer.unipile.com/docs/hosted-auth). Validate incoming JSON before using these types.
+
+The [V1 OpenAPI schema](https://developer.unipile.com/docs/api-usage) is available at `https://{YOUR_DSN}/api-json` and `https://{YOUR_DSN}/api-yaml`.

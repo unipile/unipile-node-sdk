@@ -9,6 +9,8 @@ import {
   AccountCreateTelegramBodySchema,
   AccountCreateOutlookBodySchema,
   AccountCreateTwitterBodySchema,
+  type AccountCreateCheckpointApiResponse,
+  type AccountCreatedApiResponse,
   AccountCreateCheckpointApiResponseSchema,
   AccountCreatedApiResponseSchema,
 } from './accounts-create.types.js';
@@ -69,9 +71,7 @@ export const AccountReconnectApiResponseSchema = Type.Union([
     AccountCreateCheckpointApiResponseSchema
 ])
 
-export type AccountReconnectApiResponse = Static<
-  typeof AccountReconnectApiResponseSchema
->;
+export type AccountReconnectApiResponse = AccountReconnectedApiResponse | AccountCreateCheckpointApiResponse;
 
 /**  */
 export const AccountReconnectApiResponseValidator = TypeCompiler.Compile(AccountReconnectApiResponseSchema);
@@ -83,9 +83,7 @@ export const AccountSolveCheckpointApiResponseSchema = Type.Union([
     AccountCreateCheckpointApiResponseSchema
 ])
 
-export type AccountSolveCheckpointApiResponse = Static<
-  typeof AccountSolveCheckpointApiResponseSchema
->;
+export type AccountSolveCheckpointApiResponse = AccountCreatedApiResponse | AccountReconnectApiResponse;
 
 /**  */
 export const AccountSolveCheckpointApiResponseValidator = TypeCompiler.Compile(AccountSolveCheckpointApiResponseSchema);

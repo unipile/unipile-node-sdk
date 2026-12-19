@@ -423,7 +423,22 @@ export const AccountCreateCheckpointApiResponseSchema = Type.Object({
   ]),
 });
 
-export type AccountCreateCheckpointApiResponse = Static<typeof AccountCreateCheckpointApiResponseSchema>;
+// Type optional V1 fields without tightening runtime validation for older integrations.
+type CheckpointResponse = Static<typeof AccountCreateCheckpointApiResponseSchema>;
+type OtpChannel = 'EMAIL' | 'SMS' | 'WHATSAPP';
+type OtpDetails = {
+  source?: OtpChannel;
+  can_approve_from_another_device?: boolean;
+  resend_available_in_seconds?: number;
+  can_try_another_way?: boolean;
+  available_sources?: Array<{ index: number; source?: OtpChannel; target?: string }>;
+};
+
+type WithOtpDetails<T> = T extends { type: 'OTP' } ? T & OtpDetails : T;
+
+export type AccountCreateCheckpointApiResponse = Omit<CheckpointResponse, 'checkpoint'> & {
+  checkpoint: WithOtpDetails<CheckpointResponse['checkpoint']>;
+};
 
 // /**
 //  *
@@ -437,7 +452,7 @@ export const AccountConnectApiResponseSchema = Type.Union([
   AccountCreateCheckpointApiResponseSchema,
 ]);
 
-export type AccountConnectApiResponse = Static<typeof AccountConnectApiResponseSchema>;
+export type AccountConnectApiResponse = AccountCreatedApiResponse | AccountCreateCheckpointApiResponse;
 
 /**  */
 export const AccountConnectApiResponseValidator = TypeCompiler.Compile(AccountConnectApiResponseSchema);
